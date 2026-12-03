@@ -384,7 +384,7 @@ function markAdvanced() {
 const PH = { no: ['Navn', 'Adresse', 'Postnr.', 'Sted', 'E-post', 'Telefon', 'Kommentar'], ru: ['Имя', 'Адрес', 'Индекс', 'Город', 'E-mail', 'Телефон', 'Комментарий'], en: ['Name', 'Address', 'Postcode', 'Town', 'E-mail', 'Phone', 'Comment'], uk: ['Ім\'я', 'Адреса', 'Індекс', 'Місто', 'E-mail', 'Телефон', 'Коментар'] };
 function orderLang() {
   ['oName', 'oAddr', 'oZip', 'oCity', 'oEmail', 'oPhone', 'oNote'].forEach((id, i) => { $(id).placeholder = (PH[lang] || PH.no)[i]; });
-  $('orderPrice').textContent = ORDER.price + ' kr'; $('orderPriceNote').textContent = t('priceNote');
+  $('orderPriceNote').textContent = t('priceNote');
   updateAdd(); renderCart();
 }
 const SKIP = new Set(['view', 'lines', 'mode']);
@@ -418,6 +418,11 @@ function updateAdd() {
   $('oMagRow').classList.toggle('hide', !n);
   $('oMagTxt').textContent = t('oMagAdd').replace('{n}', n).replace('{p}', n * ORDER.magnetEach);
   $('oTapeTxt').classList.toggle('hide', !hasTape()); $('oTapeTxt').textContent = t('oTapeFree');
+  // prisen oppdateres med en gang når magneter eller antall endres
+  const each = ORDER.price + (n && $('oMag').checked ? n * ORDER.magnetEach : 0);
+  const qty = Math.max(1, Math.min(20, parseInt($('oQty').value) || 1));
+  $('orderPrice').textContent = each + ' kr';
+  $('orderPriceNote').textContent = t('priceNote') + (qty > 1 ? ' · ' + t('oTotal') + ' ' + each * qty + ' kr' : '');
 }
 function snapshot() {   // lite bilde av forsiden til handlekurven
   const keep = state.view; state.view = 'front'; render(); state.view = keep;
@@ -484,6 +489,7 @@ function buildOrder() {
 function bindOrder() {
   $('btnOrder').onclick = addToCart;
   $('holes').addEventListener('change', updateAdd);
+  $('oMag').addEventListener('change', updateAdd); $('oQty').addEventListener('input', updateAdd);
   $('btnCheckout').onclick = () => { $('formTotal').textContent = total() + ' kr'; $('orderForm').classList.remove('hide'); $('orderDone').classList.add('hide'); $('oName').focus(); };
   ['oZip', 'oPhone'].forEach(id => $(id).addEventListener('input', () => $(id).setCustomValidity('')));
   $('orderForm').onsubmit = async e => {
