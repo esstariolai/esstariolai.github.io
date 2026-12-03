@@ -68,6 +68,12 @@ let lang = 'no';
 document.querySelectorAll('[data-t]').forEach(el => { T.no[el.dataset.t] = el.textContent; });
 Object.assign(T.no, NO);
 const t = k => (T[lang] && T[lang][k]) || T.no[k] || k;
+const GTA_NOTE = {
+  en: '🎮 Want it to look 100% like GTA? Download the free <a href="https://typodermicfonts.com/pricedown/" target="_blank" rel="noopener">Pricedown</a> font, switch to <b>Advanced</b> and use <b>Upload font</b>. Signs with your own font can be downloaded, but not ordered.',
+  no: '🎮 Vil du ha det 100 % som i GTA? Last ned den gratis fonten <a href="https://typodermicfonts.com/pricedown/" target="_blank" rel="noopener">Pricedown</a>, bytt til <b>Avansert</b> og bruk <b>Last opp font</b>. Skilt med egen font kan lastes ned, men ikke bestilles.',
+  ru: '🎮 Хотите 100% как в GTA? Скачайте бесплатный шрифт <a href="https://typodermicfonts.com/pricedown/" target="_blank" rel="noopener">Pricedown</a>, переключитесь в режим <b>Расширенно</b> и нажмите <b>Загрузить шрифт</b>. Табличку со своим шрифтом можно скачать, но не заказать.',
+  uk: '🎮 Хочете 100% як у GTA? Завантажте безкоштовний шрифт <a href="https://typodermicfonts.com/pricedown/" target="_blank" rel="noopener">Pricedown</a>, перейдіть у режим <b>Розширено</b> і натисніть <b>Завантажити шрифт</b>. Табличку з власним шрифтом можна завантажити, але не замовити.',
+};
 const BACK_TXT = { no: 'Lag ditt eget skilt', en: 'Make your own sign', ru: 'Сделай свою табличку', uk: 'Зроби свою табличку' };
 function backTextLang() {   // standardteksten bak følger språket, med mindre brukeren har skrevet sin egen
   if (typeof state === 'undefined') return;
@@ -79,7 +85,7 @@ function applyLang() {
   backTextLang();
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
-  $('how').innerHTML = t('how'); $('fontSearch').placeholder = t('search');
+  $('how').innerHTML = t('how'); $('gtaNote').innerHTML = GTA_NOTE[lang] || GTA_NOTE.en; $('fontSearch').placeholder = t('search');
   fillFontSelect(); if (typeof orderLang === 'function') orderLang(); render();
 }
 
@@ -128,7 +134,7 @@ const PRESETS = {
   simple: { shape: 'rect', frame: true, letterStyle: 'solid', double: false, corner: 4, margin: 3, frameW: 1.6, frameGap: 2 },
   sticker: { shape: 'contour', frame: false, letterStyle: 'solid', double: true, doubleGap: 1.0, doubleW: 1.2, contourMargin: 1.5 },
 };
-const state = Object.assign({}, K.DEFAULTS, { src: 'text', view: '3d', mode: 'simple', font: 'b:russo-one', backFont: 'b:dancing-script', backTextOn: true, qrOn: true, backText: 'Lag ditt eget skilt', qrText: 'https://esstariolai.github.io/skilt-paid/?qr', text: 'Ola Nordmann\nOsloveien 555', threshold: 128, invert: false, c1: '#ffffff', c2: '#151515', c3: '#d81e1e' }, store.get('state', {}));
+const state = Object.assign({}, K.DEFAULTS, { shape: 'contour', frame: false, letterStyle: 'outline', outline: 1.8, double: true, doubleGap: 0.8, doubleW: 1.0, contourMargin: 1.5, letterFill: true, src: 'text', view: '3d', mode: 'simple', font: 'b:russo-one', backFont: 'b:dancing-script', backTextOn: true, qrOn: true, backText: 'Lag ditt eget skilt', qrText: 'https://esstariolai.github.io/skilt-paid/?qr', text: 'Ola Nordmann\nOsloveien 555', threshold: 128, invert: false, c1: '#ffffff', c2: '#151515', c3: '#d81e1e' }, store.get('state', {}));
 if (!('mode' in store.get('state', {}))) Object.assign(state, { mode: 'simple', backTextOn: true, qrOn: true, backText: state.backText && state.backText !== K.DEFAULTS.backText ? state.backText : 'Lag ditt eget skilt', qrText: state.qrText && state.qrText !== 'https://' ? state.qrText : 'https://esstariolai.github.io/skilt-paid/?qr' });
 if (store.get('holesV', 0) < 3) { Object.assign(state, { holeD: K.DEFAULTS.holeD, holeDepth: K.DEFAULTS.holeDepth, baseH: K.DEFAULTS.baseH, holeLip: K.DEFAULTS.holeLip, lipD: K.DEFAULTS.lipD }); store.set('holesV', 3); }
 const save = () => { const s = Object.assign({}, state); store.set('state', s); };
