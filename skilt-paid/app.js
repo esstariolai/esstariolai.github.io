@@ -9,7 +9,7 @@ const ORDER = {
 };
 // ===== STATISTIKK (GoatCounter, gratis, uten cookies) =====
 // Lag konto på goatcounter.com og skriv koden din her, f.eks. 'esstariol' → https://esstariol.goatcounter.com
-const STATS = { goatcounter: '' };
+const STATS = { goatcounter: 'wasted' };
 // ==================================================
 function track(path, title) {
   try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title || path, event: true }); } catch (e) {}
