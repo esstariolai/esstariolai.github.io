@@ -96,7 +96,7 @@ function flattenPath(cmds, tol) {
 }
 // Lager én linje tekst i mm med gitt skriftstørrelse; returnerer Clipper-paths (y opp, grunnlinje y=0)
 function lineGeometry(font, text, size, spacing, fallback) {
-  const glyphs = font.stringToGlyphs(text); const k = size / font.unitsPerEm;
+  const glyphs = font.stringToGlyphs(text, { features: { liga: false, rlig: false } }); const k = size / font.unitsPerEm;   // uten ligaturer/svungne haler (f.eks. Pricedown «A»), én glyf per tegn
   const chars = Array.from(text);
   let x = 0; const all = [];
   for (let i = 0; i < glyphs.length; i++) {
