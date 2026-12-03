@@ -229,11 +229,12 @@ footer{max-width:1500px;margin:0 auto;padding:4px 18px 24px;color:var(--mute);fo
     </div>
     <form id="orderForm" class="hide" autocomplete="on" style="margin-top:12px">
       <h2 data-t="shipH">Levering</h2>
+      <p class="small" data-t="shipNo" style="margin:0 0 6px">🇳🇴 Vi sender bare innenfor Norge.</p>
       <input type="text" id="oName" required autocomplete="name" placeholder="Navn" style="width:100%;margin:4px 0">
       <input type="text" id="oAddr" required autocomplete="street-address" placeholder="Adresse" style="width:100%;margin:4px 0">
       <div style="display:flex;gap:6px"><input type="text" id="oZip" required autocomplete="postal-code" inputmode="numeric" placeholder="Postnr." style="width:90px;margin:4px 0"><input type="text" id="oCity" required autocomplete="address-level2" placeholder="Sted" style="flex:1;margin:4px 0"></div>
       <input type="email" id="oEmail" required autocomplete="email" placeholder="E-post" style="width:100%;margin:4px 0">
-      <input type="tel" id="oPhone" autocomplete="tel" placeholder="Telefon" style="width:100%;margin:4px 0">
+      <input type="tel" id="oPhone" required autocomplete="tel" placeholder="Telefon" style="width:100%;margin:4px 0">
       <textarea id="oNote" placeholder="Kommentar" style="min-height:44px;margin:4px 0"></textarea>
       <label class="check"><input type="checkbox" id="oTerms" required><span data-t="oTerms">Jeg forstår at skiltene lages etter mine valg, og at det derfor ikke er angrerett.</span></label>
       <input type="checkbox" name="botcheck" id="oBot" class="hide" tabindex="-1" autocomplete="off">
