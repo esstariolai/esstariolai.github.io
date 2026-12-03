@@ -4,7 +4,7 @@
 const ORDER = {
   price: 199,          // kr per skilt, frakt inkludert
   magnetEach: 15,      // kr per magnet (tillegg); teip følger alltid med gratis
-  web3formsKey: '',    // tilgangsnøkkel fra web3forms.com – bestillinger sendes automatisk til e-posten nøkkelen er laget for
+  web3formsKey: '52035f42-b120-4477-9e39-20d2ce78cae8',    // tilgangsnøkkel fra web3forms.com – bestillinger sendes automatisk til e-posten nøkkelen er laget for
   payLink: '',         // valgfritt: betalingslenke (Vipps/Stripe) som vises etter sending
 };
 // ===== STATISTIKK (GoatCounter, gratis, uten cookies) =====
