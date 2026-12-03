@@ -517,7 +517,7 @@ function bindOrder() {
       const pay = $('oPay');
       if (ORDER.payLink) { pay.href = ORDER.payLink + (/stripe\.com/.test(ORDER.payLink) ? (ORDER.payLink.includes('?') ? '&' : '?') + 'client_reference_id=' + lastRef : ''); pay.classList.remove('hide'); } else pay.classList.add('hide');
       cart = []; saveCart();
-    } catch (ex) { err.textContent = t('oSendFail'); err.classList.remove('hide'); }
+    } catch (ex) { console.warn('Web3Forms:', ex); err.textContent = t('oSendFail') + (ex && ex.message ? ' (' + String(ex.message).slice(0, 160) + ')' : ''); err.classList.remove('hide'); }
     finally { btn.disabled = false; btn.textContent = t('oSend'); }
   };
   $('btnNew').onclick = () => { $('orderDone').classList.add('hide'); $('addBox').classList.remove('hide'); renderCart(); };
