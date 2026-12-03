@@ -82,8 +82,9 @@ const GTA_NOTE = {
   uk: '🎮 Хочете 100% як у GTA? Завантажте безкоштовний шрифт <a href="https://typodermicfonts.com/pricedown/" target="_blank" rel="noopener">Pricedown</a>, перейдіть у режим <b>Розширено</b> і натисніть <b>Завантажити шрифт</b>. Табличку з власним шрифтом можна завантажити, але не замовити.',
 };
 const BACK_TXT = { no: 'Lag ditt eget skilt', en: 'Make your own sign', ru: 'Сделай свою табличку', uk: 'Зроби свою табличку' };
+let lockBack = false;   // true når et bestilt design er lastet inn – da skal bakteksten ikke byttes med språket
 function backTextLang() {   // standardteksten bak følger språket, med mindre brukeren har skrevet sin egen
-  if (typeof state === 'undefined') return;
+  if (typeof state === 'undefined' || lockBack) return;
   const defs = Object.values(BACK_TXT);
   if (!state.backText || defs.includes(state.backText)) { state.backText = BACK_TXT[lang] || BACK_TXT.en; const el = $('backText'); if (el) el.value = state.backText; try { save(); } catch (e) {} }
 }
@@ -458,6 +459,7 @@ function renderCart() {
 }
 function total() { const sum = cart.reduce((s, it) => s + it.qty * itemPrice(it), 0); $('cartTotal').textContent = sum + ' kr'; return sum; }
 let lastRef = '';
+const SITE_URL = 'https://esstariolai.github.io/skilt-paid/';
 function buildOrder() {
   const d = new Date(), pad = n => String(n).padStart(2, '0');
   lastRef = 'SK-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -467,7 +469,7 @@ function buildOrder() {
       '  Tekst: ' + it.text, '  Font: ' + it.font + '  ·  Størrelse: ' + it.size + '  ·  Farger: ' + it.colors,
       '  Feste: ' + HOLES_NO[it.holes] + (it.magCount ? (it.mags ? ', magneter følger med (' + it.magCount + ' stk/skilt)' : ', uten magneter') : '') + (it.tape ? ', dobbeltsidig teip følger med gratis' + (it.tapeSize ? ' (nisje ' + it.tapeSize + ')' : '') : ''));
     if (it.back) L.push('  Bakside: ' + it.back);
-    L.push('  Kode: ' + it.code, '');
+    L.push('  Åpne i generatoren: ' + SITE_URL + '#' + it.code, '  Kode: ' + it.code, '');
   });
   L.push('Navn: ' + $('oName').value.trim(), 'Adresse: ' + $('oAddr').value.trim(), 'Postnr./sted: ' + $('oZip').value.trim() + ' ' + $('oCity').value.trim(), 'E-post: ' + $('oEmail').value.trim());
   if ($('oPhone').value.trim()) L.push('Telefon: ' + $('oPhone').value.trim());
@@ -505,7 +507,7 @@ function bindOrder() {
   };
   $('btnNew').onclick = () => { $('orderDone').classList.add('hide'); $('addBox').classList.remove('hide'); renderCart(); };
   $('btnCode').onclick = () => {
-    try { const o = decodeDesign($('codeIn').value); if (!o) throw 0; Object.assign(state, o, { view: state.view, mode: state.mode }); syncInputs(); fillFontSelect(); changed(); $('codeMsg').textContent = t('codeOk'); }
+    try { const o = decodeDesign($('codeIn').value); if (!o) throw 0; lockBack = true; Object.assign(state, o, { view: state.view, mode: state.mode }); syncInputs(); fillFontSelect(); changed(); $('codeMsg').textContent = t('codeOk'); }
     catch (e) { $('codeMsg').textContent = t('codeBad'); }
   };
 }
@@ -518,6 +520,11 @@ function bindOrder() {
   markAdvanced(); bind(); bindOrder(); zipNote();
   document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { state.mode = b.dataset.mode; visibility(); save(); });
   document.querySelectorAll('[data-combo]').forEach(b => b.onclick = () => { [state.c1, state.c2] = b.dataset.combo === 'wb' ? ['#ffffff', '#151515'] : ['#151515', '#ffffff']; syncInputs(); save(); meshKey = null; render(); });
+  // lenke fra bestillings-e-posten: …/skilt-paid/#SKILT1:… åpner nøyaktig det kunden bestilte
+  try {
+    const h = decodeURIComponent(location.hash || '');
+    if (/SKILT1:/.test(h)) { const o = decodeDesign(h); if (o) { lockBack = true; Object.assign(state, o, { view: '3d', mode: 'adv' }); history.replaceState(null, '', location.pathname + location.search); } }
+  } catch (e) { console.warn('Kunne ikke lese design fra lenken', e); }
   syncInputs(); applyLang(); rebuild();
 })();
 })();
