@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skiltgenerator Paid</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%222%22 y=%229%22 width=%2228%22 height=%2214%22 rx=%224%22 fill=%22%23fff%22 stroke=%22%23111%22 stroke-width=%223%22/%3E%3C/svg%3E">
+<meta name="description" content="Lag ditt eget postkasseskilt for 3D-printing. Skriv tekst, velg font og stil, last ned 3MF, STEP eller STL.">
+<style>
+:root{color-scheme:light;--bg:#f3f1ec;--panel:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#dedbd3;--acc:#d64b1f;--acc2:#1f5fd6;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--ink);color:#fff}
+header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px}
+header .sub{color:#bdbab2;font-size:13px}
+header .lang{margin-left:auto;display:flex;gap:4px}
+header .lang button{background:transparent;color:#bdbab2;border:1px solid #444;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:13px}
+header .lang button.on{color:#fff;border-color:#fff}
+main{display:grid;grid-template-columns:380px 1fr;gap:18px;padding:18px;max-width:1500px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}.view{position:static!important;order:-1}}
+.ctl{display:flex;flex-direction:column;gap:12px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+section h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:0 0 8px}
+label.row{display:grid;grid-template-columns:minmax(0,1fr) 185px;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+label.row .v{display:flex;align-items:center;gap:6px}
+label.row input[type=range]{width:100%}
+label.row output{font-variant-numeric:tabular-nums;min-width:38px;text-align:right;font-size:13px;color:var(--mute)}
+input[type=number]{width:70px}
+label.row select{width:100%}
+select{color-scheme:light}
+select option,select optgroup{background:#fff;color:#1d1d1b}
+select option:checked{background:#d64b1f;color:#fff}
+select option:hover{background:#ffe3d6;color:#1d1d1b}
+select,input[type=number],textarea,input[type=text],input[type=email],input[type=tel]{font:inherit;border:1px solid var(--line);border-radius:7px;padding:5px 7px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:64px;resize:vertical;font-size:16px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button,.presets button,.btn{font:inherit;color:var(--ink);border:1px solid var(--line);background:#faf9f6;border-radius:7px;padding:6px 10px;cursor:pointer}
+.tabs button.on,.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.btn.main{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+.btn:disabled{opacity:.55;cursor:default}
+.exp .btn{background:#fff;border:1.5px solid #b9b5ab}
+.exp .btn:not(.main):hover{border-color:var(--ink)}
+.exp .btn small{color:var(--mute)}
+.exp .btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.exp .btn.main small{color:#fff}
+.check{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;margin:0;border:2px solid #555;border-radius:4px;background:#fff;cursor:pointer;position:relative;vertical-align:middle}
+input[type=checkbox]:checked{background:#2e9d46;border-color:#2e9d46}
+input[type=checkbox]:checked::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+input[type=checkbox].hide{display:none}
+.small{font-size:12.5px;color:var(--mute);margin:6px 0 0}
+.view{position:sticky;top:14px;align-self:start;display:flex;flex-direction:column;gap:12px}
+.stage{background:repeating-conic-gradient(#e9e6df 0 25%,#f3f1ec 0 50%) 0 0/22px 22px;border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;align-items:center;justify-content:center;min-height:300px}
+canvas{max-width:100%;height:auto;display:block}
+.info{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.info b{font-variant-numeric:tabular-nums}
+.warn{color:#b3261e;font-size:13.5px}
+.exp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exp .btn{padding:10px;text-align:left;line-height:1.25;font-weight:600}
+.exp .btn small{display:block;font-weight:400;font-size:12px}
+.colors{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.colors input[type=color]{width:34px;height:28px;border:1px solid var(--line);border-radius:6px;padding:0;background:none}
+details{font-size:14px}
+details summary{cursor:pointer;font-weight:600}
+.hide{display:none!important}
+body.simple .adv{display:none!important}
+.mode{display:flex;gap:0;border:1px solid var(--ink);border-radius:8px;overflow:hidden;align-self:flex-start}
+.mode button{font:inherit;border:0;background:#fff;color:var(--ink);padding:8px 14px;cursor:pointer}
+.mode button.on{background:var(--ink);color:#fff}
+.citem{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.citem img{width:96px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.citem .t{font-size:14px;line-height:1.3}.citem .t small{color:var(--mute)}
+.citem .a{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.citem .a input{width:56px}
+.linkbtn{background:none;border:0;color:var(--acc2);cursor:pointer;font:inherit;font-size:13px;padding:0}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:9}
+.modal .box{background:#fff;border-radius:12px;padding:16px;width:min(520px,92vw);max-height:80vh;display:flex;flex-direction:column;gap:10px}
+.modal ul{list-style:none;margin:0;padding:0;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.modal li{padding:7px 10px;cursor:pointer;border-bottom:1px solid #f0eee8}
+.modal li:hover{background:#f6f4ef}
+footer{max-width:1500px;margin:0 auto;padding:4px 18px 24px;color:var(--mute);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 data-t="title">Skiltgenerator Paid</h1><div class="sub" data-t="subtitle">Postkasseskilt for 3D-printing i to farger</div></div>
+  <div class="lang"><button data-lang="no">NO</button><button data-lang="ru">RU</button><button data-lang="en">EN</button></div>
+</header>
+<main>
+<div class="ctl">
+  <div class="mode" id="modeSw"><button data-mode="simple" data-t="mSimple">Enkel</button><button data-mode="adv" data-t="mAdv">Avansert</button></div>
+  <section>
+    <h2 data-t="source">Innhold</h2>
+    <div class="tabs"><button data-src="text" class="on" data-t="tabText">Tekst</button><button data-src="image" data-t="tabImage">Bilde / SVG</button></div>
+    <div id="srcText">
+      <textarea id="lines" spellcheck="false"></textarea>
+      <label class="row"><span data-t="font">Font</span><span class="v"><select id="font" style="width:100%"></select></span></label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn" id="btnLocalFonts" data-t="localFonts">Fonter fra datamaskinen</button>
+        <label class="btn"><span data-t="uploadFont">Last opp font</span><input type="file" id="fontFile" accept=".ttf,.otf,.woff" hidden></label>
+      </div>
+      <p class="small" data-t="fontNote">‹Кир› = har kyrillisk; andre fonter låner kyrilliske bokstaver fra Russo One. Egne fonter lagres bare i nettleseren din.</p>
+      <label class="row"><span data-t="align">Justering</span><span class="v"><select id="align"><option value="center" data-t="center">Midt</option><option value="left" data-t="left">Venstre</option><option value="right" data-t="right">Høyre</option></select></span></label>
+      <label class="row"><span data-t="lineSpacing">Linjeavstand</span><span class="v"><input type="range" id="lineSpacing" min="1.1" max="2.2" step="0.05"><output></output></span></label>
+      <label class="row"><span data-t="letterSpacing">Bokstavavstand</span><span class="v"><input type="range" id="letterSpacing" min="-0.05" max="0.3" step="0.01"><output></output></span></label>
+    </div>
+    <div id="srcImage" class="hide">
+      <label class="btn" style="display:inline-block"><span data-t="chooseImage">Velg bilde (PNG, JPG, SVG)</span><input type="file" id="imgFile" accept=".png,.jpg,.jpeg,.webp,.svg,image/*" hidden></label>
+      <p class="small" data-t="imageNote">Mørke områder blir til konturen. Tips: lag tekst i en hvilken som helst nettgenerator, last ned PNG og slipp den her.</p>
+      <label class="row"><span data-t="threshold">Terskel</span><span class="v"><input type="range" id="threshold" min="20" max="235" step="1"><output></output></span></label>
+      <label class="check"><input type="checkbox" id="invert"><span data-t="invert">Inverter (lyst blir kontur)</span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="style">Stil</h2>
+    <div class="presets" id="presets">
+      <button data-p="classic" data-t="pClassic">Klassisk</button>
+      <button data-p="gta" data-t="pGta">Spill-stil</button>
+      <button data-p="simple" data-t="pSimple">Enkel</button>
+      <button data-p="sticker" data-t="pSticker">Klistremerke</button>
+    </div>
+    <label class="row"><span data-t="letterStyle">Bokstaver</span><span class="v"><select id="letterStyle"><option value="outline" data-t="lsOutline">Lyse med kant</option><option value="solid" data-t="lsSolid">Mørke, hele</option></select></span></label>
+    <label class="row"><span data-t="outline">Kantbredde</span><span class="v"><input type="range" id="outline" min="0.6" max="4" step="0.1"><output></output></span></label>
+    <label class="check"><input type="checkbox" id="double"><span data-t="double">Dobbel kant</span></label>
+    <div id="doubleBox">
+      <label class="row"><span data-t="doubleGap">Mellomrom</span><span class="v"><input type="range" id="doubleGap" min="0.4" max="3" step="0.1"><output></output></span></label>
+      <label class="row"><span data-t="doubleW">Ytre kant</span><span class="v"><input type="range" id="doubleW" min="0.5" max="3" step="0.1"><output></output></span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="shapeH">Form og størrelse</h2>
+    <label class="row"><span data-t="shape">Form</span><span class="v"><select id="shape"><option value="rect" data-t="shRect">Rektangel</option><option value="contour" data-t="shContour">Følger teksten</option></select></span></label>
+    <label class="row"><span data-t="width">Bredde, mm</span><span class="v"><input type="number" id="width" min="40" max="400" step="1"></span></label>
+    <label class="row" id="rowCorner"><span data-t="corner">Hjørneradius</span><span class="v"><input type="range" id="corner" min="0" max="20" step="0.5"><output></output></span></label>
+    <label class="row" id="rowMargin"><span data-t="margin">Luft rundt tekst</span><span class="v"><input type="range" id="margin" min="0.5" max="15" step="0.5"><output></output></span></label>
+    <label class="row" id="rowCMargin"><span data-t="cmargin">Kant rundt tekst</span><span class="v"><input type="range" id="contourMargin" min="0.5" max="10" step="0.5"><output></output></span></label>
+    <label class="check"><input type="checkbox" id="frame"><span data-t="frame">Ramme</span></label>
+    <div id="frameBox">
+      <label class="row"><span data-t="frameW">Rammebredde</span><span class="v"><input type="range" id="frameW" min="0.6" max="6" step="0.1"><output></output></span></label>
+      <label class="row"><span data-t="frameGap">Avstand fra kant</span><span class="v"><input type="range" id="frameGap" min="0" max="8" step="0.25"><output></output></span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="thick">Tykkelse og feste</h2>
+    <label class="row"><span data-t="baseH">Plate, mm</span><span class="v"><input type="range" id="baseH" min="1.6" max="8" step="0.2"><output></output></span></label>
+    <label class="row"><span data-t="reliefH">Relieff, mm</span><span class="v"><input type="range" id="reliefH" min="0.4" max="3" step="0.2"><output></output></span></label>
+    <label class="row"><span data-t="holes">Feste</span><span class="v"><select id="holes"><option value="none" data-t="hNone">Ingen hull</option><option value="magnet2" data-t="hMag2">2 magneter</option><option value="magnet4" data-t="hMag4">4 magneter</option><option value="screw2" data-t="hScrew">2 skruehull</option><option value="tape2" data-t="hTape2">2 teipbiter (firkanter)</option></select></span></label>
+    <div id="magBox">
+      <label class="row"><span data-t="holeD">Hull Ø, mm</span><span class="v"><input type="number" id="holeD" min="2" max="20" step="0.05"></span></label>
+      <label class="row"><span data-t="holeDepth">Hulldybde, mm</span><span class="v"><input type="number" id="holeDepth" min="0.5" max="8" step="0.1"></span></label>
+      <p class="small" data-t="magNote">Magnet 5×3 mm: hull Ø 5,0 × 3,1 – stramt, med plass til en dråpe lim. Med låsekant: Ø 5,2 × 3,7, åpning 4,7 (plate fra 4,6 mm).</p>
+    </div>
+    <div id="screwBox"><label class="row"><span data-t="screwD">Skruehull Ø, mm</span><span class="v"><input type="number" id="screwD" min="2" max="10" step="0.1"></span></label></div>
+    <label class="check" id="rowTape"><input type="checkbox" id="tape"><span data-t="tape">Nisje for dobbeltsidig teip</span></label>
+    <div id="tapeBox">
+      <label class="row"><span data-t="tapeW">Teipbredde, mm</span><span class="v"><input type="number" id="tapeW" min="5" max="60" step="0.5"></span></label>
+      <label class="row"><span data-t="tapeDepth">Nisjedybde, mm</span><span class="v"><input type="number" id="tapeDepth" min="0.2" max="3" step="0.1"></span></label>
+      <p class="small" data-t="tapeNote">Gjør nisjen 0,2–0,3 mm grunnere enn teipen er tykk (teip 1,05 → 0,8), så teipen stikker litt ut og skiltet ligger nesten flatt mot veggen. Nisjen er +0,5 mm bredere enn teipen.</p>
+    </div>
+    <label class="row" id="rowHoleX"><span data-t="holeX">Plassering fra kant</span><span class="v"><input type="range" id="holeX" min="0.04" max="0.4" step="0.01"><output></output></span></label>
+  </section>
+  <section>
+    <h2 data-t="backH">Bakside – første lag</h2>
+    <p class="small" style="margin:0 0 6px" data-t="backNote">Skrives ut i farge 2 i første lag på baksiden, speilvendt så det leses riktig bakfra.</p>
+    <label class="check"><input type="checkbox" id="backTextOn"><span data-t="backTextOn">Tekst på baksiden</span></label>
+    <div id="backTextBox">
+      <textarea id="backText" spellcheck="false" style="min-height:48px"></textarea>
+      <label class="row"><span data-t="font">Font</span><span class="v"><select id="backFont"></select></span></label>
+      <label class="row"><span data-t="backSize">Bokstavhøyde, mm</span><span class="v"><input type="range" id="backSize" min="3" max="14" step="0.5"><output></output></span></label>
+      <label class="row"><span data-t="backBold">Fetere linjer</span><span class="v"><input type="range" id="backBold" min="0" max="0.4" step="0.05"><output></output></span></label>
+    </div>
+    <label class="check"><input type="checkbox" id="qrOn"><span data-t="qrOn">QR-kode på baksiden</span></label>
+    <div id="qrBox">
+      <input type="text" id="qrText" spellcheck="false" style="width:100%" placeholder="https://…">
+      <label class="row"><span data-t="qrSize">Størrelse, mm</span><span class="v"><input type="range" id="qrSize" min="12" max="45" step="1"><output></output></span></label>
+      <label class="row"><span data-t="qrEcc">Feilkorrigering</span><span class="v"><select id="qrEcc"><option value="L">L – 7 %</option><option value="M">M – 15 %</option><option value="Q">Q – 25 %</option><option value="H">H – 30 %</option></select></span></label>
+      <label class="row"><span data-t="qrSide">QR-plassering (sett bakfra)</span><span class="v"><select id="qrSide"><option value="left" data-t="left">Venstre</option><option value="right" data-t="right">Høyre</option></select></span></label>
+      <p class="small" data-t="qrNote">Kortere tekst gir større ruter og sikrere skanning. Ruter under 0,6 mm blir vanskelige å skrive ut.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="backFrame"><span data-t="backFrame">Svart ramme langs kanten</span></label>
+    <label class="check"><input type="checkbox" id="backRecessLine"><span data-t="backRecessLine">Svart kant rundt teipnisjene</span></label>
+    <label class="row"><span data-t="backDepth">Tykkelse, mm</span><span class="v"><input type="range" id="backDepth" min="0.2" max="1" step="0.2"><output></output></span></label>
+  </section>
+</div>
+
+<div class="view">
+  <div class="tabs" id="viewTabs" style="margin:0"><button data-view="front" class="on" data-t="vFront">Forside</button><button data-view="back" data-t="vBack">Bakside</button><button data-view="3d">3D</button></div>
+  <div class="stage" id="stage"><canvas id="cv" width="1200" height="500"></canvas><div id="v3" class="hide" style="width:100%;height:440px;cursor:grab"></div></div>
+  <p class="small hide" id="hint3d" data-t="hint3d" style="margin:-6px 0 0">Dra for å rotere, rull for å zoome, høyreklikk for å flytte.</p>
+  <div class="info" id="info"></div>
+  <div class="warn" id="warn"></div>
+  <section>
+    <div class="colors">
+      <span data-t="colors">Farger (forhåndsvisning):</span>
+      <button class="btn" data-combo="wb" data-t="comboWB">Hvit plate, svart tekst</button>
+      <button class="btn" data-combo="bw" data-t="comboBW">Svart plate, hvit tekst</button>
+      <label class="adv"><input type="color" id="c1"> <span data-t="c1">1 – plate</span></label>
+      <label class="adv"><input type="color" id="c2"> <span data-t="c2">2 – relieff</span></label>
+      <label id="fillRow" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="letterFill"><span data-t="letterFill">Fargede bokstaver (farge 3)</span> <input type="color" id="c3"> <span data-t="c3">3 – bokstaver</span></label>
+      <button class="btn adv" id="swap" data-t="swap">Bytt</button>
+    </div>
+  </section>
+  <section id="orderSec" style="border:2px solid var(--acc)">
+    <h2 data-t="orderH">Bestill utskrift</h2>
+    <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
+      <div style="font-size:20px;font-weight:700" id="orderPrice"></div>
+      <div class="small" id="orderPriceNote" style="margin:0"></div>
+    </div>
+    <p class="small" data-t="orderIntro">Vi skriver ut skiltet i værbestandig TPU og sender det i posten. Du kan bestille flere ulike skilt i én bestilling.</p>
+    <div id="addBox">
+      <label class="row"><span data-t="oQty">Antall</span><span class="v"><input type="number" id="oQty" min="1" max="20" value="1"></span></label>
+      <label class="check" id="oMagRow"><input type="checkbox" id="oMag"><span id="oMagTxt"></span></label>
+      <p class="small hide" id="oTapeTxt" style="margin:2px 0 6px"></p>
+      <button class="btn main" id="btnOrder" style="padding:12px 18px;font-size:16px" data-t="orderBtn">Bestill utskrift av dette skiltet</button>
+      <p class="warn hide" id="orderBlock"></p>
+    </div>
+    <div id="cartBox" class="hide" style="margin-top:14px">
+      <h2 data-t="cartH">Din bestilling</h2>
+      <div id="cartList"></div>
+      <p style="margin:8px 0"><b data-t="oTotal">Totalt:</b> <b id="cartTotal"></b> <span class="small" data-t="inclShip">inkl. frakt</span></p>
+      <p class="small" data-t="cartHint">Vil du ha et skilt til? Endre teksten over og trykk «Bestill utskrift» igjen.</p>
+      <button class="btn main" id="btnCheckout" data-t="checkoutBtn" style="padding:10px 16px">Gå videre til levering</button>
+    </div>
+    <form id="orderForm" class="hide" autocomplete="on" style="margin-top:12px">
+      <h2 data-t="shipH">Levering</h2>
+      <input type="text" id="oName" required autocomplete="name" placeholder="Navn" style="width:100%;margin:4px 0">
+      <input type="text" id="oAddr" required autocomplete="street-address" placeholder="Adresse" style="width:100%;margin:4px 0">
+      <div style="display:flex;gap:6px"><input type="text" id="oZip" required autocomplete="postal-code" inputmode="numeric" placeholder="Postnr." style="width:90px;margin:4px 0"><input type="text" id="oCity" required autocomplete="address-level2" placeholder="Sted" style="flex:1;margin:4px 0"></div>
+      <input type="email" id="oEmail" required autocomplete="email" placeholder="E-post" style="width:100%;margin:4px 0">
+      <input type="tel" id="oPhone" autocomplete="tel" placeholder="Telefon" style="width:100%;margin:4px 0">
+      <textarea id="oNote" placeholder="Kommentar" style="min-height:44px;margin:4px 0"></textarea>
+      <label class="check"><input type="checkbox" id="oTerms" required><span data-t="oTerms">Jeg forstår at skiltene lages etter mine valg, og at det derfor ikke er angrerett.</span></label>
+      <input type="checkbox" name="botcheck" id="oBot" class="hide" tabindex="-1" autocomplete="off">
+      <p style="margin:8px 0"><b data-t="oTotal">Totalt:</b> <b id="formTotal"></b> <span class="small" data-t="inclShip">inkl. frakt</span></p>
+      <button class="btn main" type="submit" id="btnSend" data-t="oSend" style="padding:12px 18px;font-size:16px">Send bestillingen</button>
+      <p class="warn hide" id="sendErr"></p>
+    </form>
+    <div id="orderDone" class="hide" style="margin-top:12px">
+      <h2 data-t="doneH">Takk for bestillingen!</h2>
+      <p><span data-t="oRef">Ordrenummer:</span> <b id="oRefTxt"></b></p>
+      <p data-t="doneTxt">Vi har fått bestillingen din og sender deg en e-post med betaling og leveringstid.</p>
+      <a class="btn main hide" id="oPay" target="_blank" rel="noopener" data-t="oPay">Betal</a>
+      <button class="btn" type="button" id="btnNew" data-t="newOrder">Ny bestilling</button>
+    </div>
+  </section>
+  <section>
+    <h2 data-t="download">Last ned</h2>
+    <div class="exp">
+      <button class="btn main" data-x="3mf"><span data-t="x3mf">3MF – to farger</span><small data-t="x3mfS">Bambu Studio, OrcaSlicer, Anycubic Slicer Next</small></button>
+      <button class="btn" data-x="step"><span>STEP</span><small data-t="xStepS">To deler – kryss av «del i deler» ved import</small></button>
+      <button class="btn" data-x="stl"><span data-t="xStl">STL – én fil</span><small data-t="xStlS">Én farge, eller fargebytte på pause</small></button>
+      <button class="btn" data-x="stl2"><span data-t="xStl2">STL – 2 filer</span><small data-t="xStl2S">Plate og relieff hver for seg</small></button>
+    </div>
+    <label class="check" style="margin-top:8px"><input type="checkbox" id="dlZip"><span data-t="dlZip">Last ned som arkiv (.zip)</span></label>
+    <p class="small hide" id="dlZipNote" data-t="dlZipNote" style="margin:0">Inne i Claude kan nettleseren bare laste ned arkiver. På ditt eget nettsted lastes filene ned direkte.</p>
+    <details style="margin-top:10px"><summary data-t="howTitle">Slik skriver du ut</summary><div id="how"></div></details>
+    <details style="margin-top:6px"><summary data-t="codeTitle">Åpne en bestillingskode</summary>
+      <textarea id="codeIn" spellcheck="false" style="min-height:48px;font-size:13px" placeholder="SKILT1:…"></textarea>
+      <button class="btn" id="btnCode" data-t="codeLoad">Last inn skiltet</button> <span class="small" id="codeMsg"></span>
+    </details>
+  </section>
+</div>
+</main>
+<footer><span data-t="foot">Fontene er fra Google Fonts (SIL Open Font License) og kan brukes fritt, også kommersielt.</span> · <a href="fonts/OFL.txt">OFL</a></footer>
+
+<div class="modal hide" id="fontModal"><div class="box">
+  <b data-t="localFonts">Fonter fra datamaskinen</b>
+  <input type="text" id="fontSearch" placeholder="Søk…">
+  <ul id="fontList"></ul>
+  <button class="btn" id="fontClose" data-t="close">Lukk</button>
+</div></div>
+
+<script src="lib/clipper.js"></script>
+<script src="lib/earcut.min.js"></script>
+<script src="lib/opentype.min.js"></script>
+<script src="lib/fflate.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
